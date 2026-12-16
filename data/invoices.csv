@@ -1,0 +1,1 @@
+id,reservation_id,guest_id,room_number,check_in,check_out,room_charge,discount,tax_rate,created_at,status
