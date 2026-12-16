@@ -79,6 +79,8 @@ OOP-BTL/
 │   │   ├── config/           # đọc file cấu hình
 │   │   └── exception/        # ngoại lệ riêng của chương trình
 │   └── test/java/vn/edu/hust/hotel/
+├── .mvn/wrapper/             # cấu hình Maven Wrapper
+├── mvnw, mvnw.cmd            # chạy Maven không cần cài đặt
 ├── pom.xml
 └── README.md
 ```
@@ -106,8 +108,9 @@ Observer cũng là chỗ nối hai phân hệ: bộ xử lý check-out của ph�
 
 ### Yêu cầu
 
-- JDK 17 trở lên (kiểm tra bằng `java -version`)
-- Maven 3.8 trở lên (kiểm tra bằng `mvn -version`)
+- JDK 17 trở lên (kiểm tra bằng `java -version`), biến môi trường `JAVA_HOME` trỏ tới thư mục JDK
+
+Không cần cài Maven: dự án có sẵn Maven Wrapper (`mvnw`, `mvnw.cmd`), lần chạy đầu tiên sẽ tự tải Maven về máy. Trên Windows dùng `mvnw.cmd` (CMD/PowerShell) hoặc `./mvnw` (Git Bash).
 
 ### Lấy mã nguồn
 
@@ -119,7 +122,7 @@ cd OOP-BTL
 ### Build
 
 ```bash
-mvn clean package
+./mvnw clean package
 ```
 
 Lệnh này biên dịch, chạy toàn bộ test và tạo file `target/hotel-management.jar`.
@@ -148,13 +151,13 @@ Tài khoản được khai báo trong `data/users.csv`.
 ## Chạy test
 
 ```bash
-mvn test
+./mvnw test
 ```
 
 Chỉ chạy test của một lớp:
 
 ```bash
-mvn test -Dtest=ReservationServiceTest
+./mvnw test -Dtest=AppConfigTest
 ```
 
 ## File cấu hình
