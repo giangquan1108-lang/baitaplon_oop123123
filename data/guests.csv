@@ -1,0 +1,7 @@
+id,full_name,id_number,phone,email,nationality
+G0001,Nguyễn Văn An,001090012345,0912345678,an.nguyen@example.com,Việt Nam
+G0002,Trần Thị Bình,031185004321,0987654321,binh.tran@example.com,Việt Nam
+G0003,Lê Hoàng Cường,079095006789,0903111222,,Việt Nam
+G0004,Phạm Minh Đức,036200001122,0356789012,duc.pham@example.com,Việt Nam
+G0005,John Smith,C1234567,+447700900123,john.smith@example.com,Anh
+G0006,"Đỗ Thu Hà, Nguyễn Gia Huy",024193008888,0977000111,,Việt Nam

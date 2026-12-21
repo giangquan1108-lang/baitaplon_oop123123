@@ -1,0 +1,9 @@
+code,name,category,unit_price,active
+BF01,Bữa sáng buffet,FOOD_BEVERAGE,150000,true
+RS01,Cơm phần tại phòng,FOOD_BEVERAGE,120000,true
+MB01,Nước suối minibar,FOOD_BEVERAGE,20000,true
+LD01,Giặt ủi thường (kg),LAUNDRY,50000,true
+LD02,Giặt hấp áo vest,LAUNDRY,90000,true
+SP01,Massage 60 phút,SPA,450000,true
+TR01,Đưa đón sân bay Nội Bài,TRANSPORT,350000,true
+RS02,Bia lon,FOOD_BEVERAGE,30000,false
