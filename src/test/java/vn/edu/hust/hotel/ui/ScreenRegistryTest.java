@@ -50,6 +50,14 @@ class ScreenRegistryTest {
     }
 
     @Test
+    void receptionistSeesTheFrontDeskScreensOnly() {
+        List<String> titles = ScreenRegistry.visibleTo(user(Role.RECEPTIONIST)).stream().map(Screen::title).toList();
+
+        assertEquals(List.of("Trang chủ", "Đặt phòng", "Danh sách đặt phòng", "Nhận / Trả phòng", "Khách hàng",
+                "Dịch vụ phòng", "Hóa đơn"), titles);
+    }
+
+    @Test
     void managerSeesEveryScreen() {
         assertEquals(ScreenRegistry.all(), ScreenRegistry.visibleTo(user(Role.MANAGER)));
     }
