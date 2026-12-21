@@ -1,0 +1,3 @@
+username,full_name,role,salt,password_hash,active
+admin,Nguyễn Văn Quản,MANAGER,1nWY1IxJunZkWULaezbxAQ==,DSpzillAhy1EVBGiyIf3gyRNbfRZRpoSnurOPE6OPUU=,true
+letan,Trần Thị Lễ,RECEPTIONIST,mRTqGIkdtVAkYeEPf3WD+g==,XoJDcqbj8O44ONtwBl1GsOTVTLABMfYNaUk8Y6NQK3E=,true
