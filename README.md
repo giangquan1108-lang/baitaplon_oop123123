@@ -4,7 +4,7 @@ Bài tập lớn môn Lập trình hướng đối tượng – Đại học Bá
 
 Phần mềm chạy trên máy tính, dùng cho lễ tân và quản lý của một khách sạn nhỏ: quản lý phòng, nhận đặt phòng, làm thủ tục nhận/trả phòng, ghi nhận dịch vụ khách gọi trong thời gian lưu trú và lập hóa đơn khi khách rời đi.
 
-> Trạng thái: đang phát triển. Các mục đánh dấu *(dự kiến)* sẽ được cập nhật lại khi có code.
+> Trạng thái: đã hoàn thành đủ 12 use case, có giao diện Swing, đăng nhập theo vai trò và 209 test tự động.
 
 ## Thành viên
 
@@ -56,26 +56,26 @@ Hai phân hệ gặp nhau ở bước trả phòng: phân hệ 1 kết thúc lư
 - JUnit 5 để viết unit test
 - Dữ liệu lưu bằng file CSV trong thư mục `data/`
 
-## Cấu trúc thư mục *(dự kiến)*
+## Cấu trúc thư mục
 
 ```
 OOP-BTL/
 ├── config/
-│   └── app.properties        # cấu hình: đường dẫn dữ liệu, giờ nhận/trả phòng, thuế...
+│   └── app.properties        # cấu hình: đường dẫn dữ liệu, giờ nhận/trả phòng, thuế
 ├── data/                     # dữ liệu mẫu dạng CSV
-│   ├── rooms.csv
-│   ├── guests.csv
-│   ├── reservations.csv
-│   ├── services.csv
-│   └── users.csv
-├── docs/                     # báo cáo, sơ đồ UML
+│   ├── rooms.csv, guests.csv, reservations.csv
+│   ├── services.csv, service_usages.csv
+│   ├── invoices.csv, invoice_lines.csv, payments.csv
+│   └── users.csv             # tài khoản, mật khẩu đã băm
+├── docs/                     # báo cáo, sơ đồ lớp, sơ đồ tuần tự, kịch bản demo
 ├── src/
 │   ├── main/java/vn/edu/hust/hotel/
-│   │   ├── Main.java
-│   │   ├── model/            # lớp thực thể: Room, Guest, Reservation, Invoice...
-│   │   ├── repository/       # đọc/ghi file CSV
-│   │   ├── service/          # xử lý nghiệp vụ, kiểm tra quy tắc
-│   │   ├── ui/               # các màn hình Swing
+│   │   ├── Main.java         # đăng nhập rồi mở cửa sổ chính
+│   │   ├── AppContext.java   # tạo và nối toàn bộ repository, service
+│   │   ├── model/            # lớp thực thể: Room, Reservation, Guest, Invoice, User...
+│   │   ├── repository/       # interface lưu trữ; repository/csv/ đọc/ghi file CSV
+│   │   ├── service/          # nghiệp vụ từng use case; service/pricing/ các cách tính giá
+│   │   ├── ui/               # khung giao diện; ui/room/ phân hệ 1, ui/customer/ phân hệ 2
 │   │   ├── config/           # đọc file cấu hình
 │   │   └── exception/        # ngoại lệ riêng của chương trình
 │   └── test/java/vn/edu/hust/hotel/
@@ -139,14 +139,14 @@ Nếu muốn mang sang máy khác, chỉ cần chép file jar cùng hai thư m�
 
 Có thể chạy thẳng từ IDE (IntelliJ IDEA, VS Code, Eclipse) bằng cách mở lớp `Main` và bấm Run, với thư mục làm việc là thư mục gốc dự án.
 
-### Tài khoản dùng thử *(dự kiến)*
+### Tài khoản dùng thử
 
 | Tên đăng nhập | Mật khẩu | Vai trò |
 |---|---|---|
 | `admin` | `admin123` | Quản lý |
 | `letan` | `letan123` | Lễ tân |
 
-Tài khoản được khai báo trong `data/users.csv`.
+Tài khoản được khai báo trong `data/users.csv`; file chỉ lưu muối và mật khẩu đã băm (PBKDF2), không lưu mật khẩu thô. Lễ tân không thấy các màn hình Phòng, Danh mục dịch vụ và Doanh thu.
 
 ## Chạy test
 
@@ -188,4 +188,8 @@ docs: cập nhật sơ đồ lớp
 
 ## Tài liệu
 
-Báo cáo, sơ đồ lớp, sơ đồ tuần tự và kịch bản demo nằm trong thư mục `docs/` *(dự kiến)*.
+Tài liệu nằm trong thư mục `docs/`:
+
+- [Báo cáo](docs/bao-cao.md): yêu cầu, kiến trúc, thiết kế, mẫu thiết kế, kiểm thử.
+- [Sơ đồ lớp](docs/so-do-lop.md) và [sơ đồ tuần tự](docs/so-do-tuan-tu.md), viết bằng Mermaid nên GitHub hiển thị trực tiếp.
+- [Kịch bản demo](docs/kich-ban-demo.md): đi qua 12 use case trên dữ liệu mẫu.
