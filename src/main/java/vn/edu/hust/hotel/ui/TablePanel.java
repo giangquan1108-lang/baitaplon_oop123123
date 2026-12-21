@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -52,9 +53,14 @@ public class TablePanel<T> extends JPanel {
 
     /** Chọn dòng chứa đối tượng bằng (equals) đối tượng đã cho. */
     public void select(T item) {
+        selectFirst(item::equals);
+    }
+
+    /** Chọn dòng đầu tiên thỏa điều kiện; không có dòng nào thì bỏ chọn. */
+    public void selectFirst(Predicate<T> condition) {
         List<T> rows = model.getRows();
         for (int i = 0; i < rows.size(); i++) {
-            if (rows.get(i).equals(item)) {
+            if (condition.test(rows.get(i))) {
                 int viewRow = table.convertRowIndexToView(i);
                 table.getSelectionModel().setSelectionInterval(viewRow, viewRow);
                 return;
