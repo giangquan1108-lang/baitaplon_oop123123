@@ -24,7 +24,41 @@ public final class UiUtils {
     public static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm")
             .withResolverStyle(ResolverStyle.STRICT);
 
+    /** Cách hiện thông báo cho người dùng; test thay bằng bản ghi lại để không bật hộp thoại thật. */
+    public interface Dialogs {
+        void error(Component parent, String message);
+
+        void info(Component parent, String message);
+
+        boolean confirm(Component parent, String message);
+    }
+
+    private static final Dialogs SWING_DIALOGS = new Dialogs() {
+        @Override
+        public void error(Component parent, String message) {
+            JOptionPane.showMessageDialog(parent, message, "Không thực hiện được", JOptionPane.ERROR_MESSAGE);
+        }
+
+        @Override
+        public void info(Component parent, String message) {
+            JOptionPane.showMessageDialog(parent, message, "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+        }
+
+        @Override
+        public boolean confirm(Component parent, String message) {
+            return JOptionPane.showConfirmDialog(parent, message, "Xác nhận", JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION;
+        }
+    };
+
+    private static Dialogs dialogs = SWING_DIALOGS;
+
     private UiUtils() {
+    }
+
+    /** Đổi cách hiện thông báo; truyền null để dùng lại hộp thoại Swing. */
+    static void setDialogs(Dialogs replacement) {
+        dialogs = replacement == null ? SWING_DIALOGS : replacement;
     }
 
     /** Số tiền dạng "1.500.000 đ". */
@@ -96,15 +130,14 @@ public final class UiUtils {
     }
 
     public static void showError(Component parent, String message) {
-        JOptionPane.showMessageDialog(parent, message, "Không thực hiện được", JOptionPane.ERROR_MESSAGE);
+        dialogs.error(parent, message);
     }
 
     public static void showInfo(Component parent, String message) {
-        JOptionPane.showMessageDialog(parent, message, "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+        dialogs.info(parent, message);
     }
 
     public static boolean confirm(Component parent, String message) {
-        return JOptionPane.showConfirmDialog(parent, message, "Xác nhận", JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION;
+        return dialogs.confirm(parent, message);
     }
 }
