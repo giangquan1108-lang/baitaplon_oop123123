@@ -229,4 +229,17 @@ class StayServiceTest {
         assertEquals(1, events.size());
         assertThrows(NullPointerException.class, () -> hotel.stays.addCheckoutListener(null));
     }
+
+    @Test
+    void cannotCheckInWhilePreviousGuestIsStillThere() {
+        Reservation first = book(14, 15);
+        hotel.stays.checkIn(first.getId());
+        Reservation next = book(15, 16);
+
+        hotel.clock.set(at(15, 9));
+        assertThrows(ValidationException.class, () -> hotel.stays.checkIn(next.getId()));
+
+        hotel.stays.checkOut(first.getId());
+        assertEquals(ReservationStatus.CHECKED_IN, hotel.stays.checkIn(next.getId()).getStatus());
+    }    
 }
