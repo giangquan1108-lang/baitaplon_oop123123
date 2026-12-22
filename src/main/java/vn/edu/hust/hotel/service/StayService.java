@@ -52,6 +52,12 @@ public class StayService implements StayLookup, CheckoutEventSource {
                 throw new ValidationException("Đặt phòng " + reservation.getId() + " đã quá ngày trả phòng "
                         + reservation.getCheckOutDate() + ", không thể nhận phòng");
             }
+                        boolean occupied = reservations.findByRoomNumber(reservation.getRoomNumber()).stream()
+                    .anyMatch(r -> r.getStatus() == ReservationStatus.CHECKED_IN);
+            if (occupied) {
+                throw new ValidationException("Phòng " + reservation.getRoomNumber()
+                        + " vẫn còn khách đang ở, hãy trả phòng trước khi cho khách mới nhận phòng");
+            }
         }
         reservation.checkIn(now);
         reservations.save(reservation);
