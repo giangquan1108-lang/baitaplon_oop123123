@@ -116,7 +116,7 @@ Không cần cài Maven: dự án có sẵn Maven Wrapper (`mvnw`, `mvnw.cmd`), 
 
 ```bash
 git clone <địa chỉ repo>
-cd OOP-BTL
+cd baitaplon_oop123123
 ```
 
 ### Build
