@@ -8,10 +8,10 @@ Phần mềm chạy trên máy tính, dùng cho lễ tân và quản lý của m
 
 ## Thành viên
 
-| Thành viên | MSSV | Phân hệ phụ trách |
-|---|---|---|
-| Họ tên thành viên 1 | 2023xxxx | Phòng và đặt phòng |
-| Họ tên thành viên 2 | 2023xxxx | Khách hàng, dịch vụ và hóa đơn |
+| Thành viên | Phân hệ phụ trách |
+|---|---|
+| Đào Quý Sang | Phòng và đặt phòng |
+| Giang Minh Quân | Khách hàng, dịch vụ và hóa đơn |
 
 ## Tác nhân
 
