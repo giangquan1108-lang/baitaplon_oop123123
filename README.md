@@ -59,7 +59,7 @@ Hai phân hệ gặp nhau ở bước trả phòng: phân hệ 1 kết thúc lư
 ## Cấu trúc thư mục
 
 ```
-OOP-BTL/
+baitaplon_oop123123/
 ├── config/
 │   └── app.properties        # cấu hình: đường dẫn dữ liệu, giờ nhận/trả phòng, thuế
 ├── data/                     # dữ liệu mẫu dạng CSV
