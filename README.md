@@ -4,7 +4,7 @@ Bài tập lớn môn Lập trình hướng đối tượng – Đại học Bá
 
 Phần mềm chạy trên máy tính, dùng cho lễ tân và quản lý của một khách sạn nhỏ: quản lý phòng, nhận đặt phòng, làm thủ tục nhận/trả phòng, ghi nhận dịch vụ khách gọi trong thời gian lưu trú và lập hóa đơn khi khách rời đi.
 
-> Trạng thái: đã hoàn thành đủ 12 use case, có giao diện Swing, đăng nhập theo vai trò và 209 test tự động.
+> Trạng thái: đã hoàn thành đủ 12 use case, có giao diện Swing, đăng nhập theo vai trò và 210 test tự động.
 
 ## Thành viên
 

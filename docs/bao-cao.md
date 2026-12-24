@@ -188,7 +188,7 @@ Tài khoản dùng thử: `admin` / `admin123` (Quản lý), `letan` / `letan123
 
 ## 9. Kiểm thử
 
-Bộ test có 209 test case trong 30 lớp test, chạy bằng `./mvnw test`.
+Bộ test có 210 test case trong 30 lớp test, chạy bằng `./mvnw test`.
 
 | Nhóm | Ví dụ lớp test | Kiểm tra gì |
 |---|---|---|

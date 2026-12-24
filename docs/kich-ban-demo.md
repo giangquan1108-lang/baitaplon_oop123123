@@ -85,7 +85,7 @@ Trong kịch bản, "hôm nay" là ngày chạy demo, ký hiệu **N**. N+1 là 
 
 ## Kiểm thử tự động
 
-Chạy `./mvnw test`: 209 test đều qua. Các bước của kịch bản trên đều đã có test tự động tương ứng:
+Chạy `./mvnw test`: 210 test đều qua. Các bước của kịch bản trên đều đã có test tự động tương ứng:
 
 - `RoomScreensTest`, `CustomerScreensTest`: thao tác trên từng màn hình.
 - `HotelEndToEndTest`: đi trọn một vòng từ đặt phòng tới doanh thu.
