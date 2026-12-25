@@ -52,6 +52,7 @@ Trong kịch bản, "hôm nay" là ngày chạy demo, ký hiệu **N**. N+1 là 
 8. **UC06 + UC10, trả phòng và hóa đơn tự lập (Observer, Builder).** Vào tab *Nhận / Trả phòng*, chọn phòng 201, bấm *Trả phòng*.
    - Vì trả trong ngày nhận nên chương trình tính tối thiểu 1 đêm.
    - Thông báo hiện luôn mã hóa đơn và tổng tiền. Đây là phân hệ 2 tự lập hóa đơn khi nhận sự kiện trả phòng (Observer).
+   - Phòng 201 hiện ở dòng *Phòng chờ dọn* cuối màn hình: đây là người nghe thứ hai của cùng sự kiện. Bấm *Đã dọn xong* để bỏ khỏi danh sách.
 
 9. **UC10 + UC11, giảm giá và thanh toán.** Vào tab *Hóa đơn*. Hóa đơn vừa lập hiện ở bên phải, có tiền phòng, các dòng dịch vụ, thuế 10% và tổng.
    - Nhập giảm giá `50.000`, bấm *Áp dụng giảm giá*. Thuế và tổng được tính lại (Builder dựng lại hóa đơn).
@@ -75,6 +76,7 @@ Trong kịch bản, "hôm nay" là ngày chạy demo, ký hiệu **N**. N+1 là 
    - Ở tab *Đặt phòng*, tìm phòng Deluxe cho khoảng có đêm thứ Sáu và thứ Bảy, rồi ghi lại tiền dự kiến.
    - Ở tab *Phòng*, chọn cách tính *Phụ thu cuối tuần 20%* và bấm *Áp dụng*.
    - Tìm lại cùng khoảng ngày: tiền dự kiến tăng 20% cho các đêm cuối tuần, không cần sửa code.
+   - Có thể chọn thêm *Phụ thu ngày lễ 50%* rồi tìm phòng cho đêm 01/01 để thấy giá đổi theo ngày lễ.
 
 4. **UC09, danh mục dịch vụ.** Vào tab *Danh mục dịch vụ*.
    - Thêm `SP02 – Xông hơi`, nhóm Spa, giá `200.000`.
@@ -85,7 +87,7 @@ Trong kịch bản, "hôm nay" là ngày chạy demo, ký hiệu **N**. N+1 là 
 
 ## Kiểm thử tự động
 
-Chạy `./mvnw test`: 210 test đều qua. Các bước của kịch bản trên đều đã có test tự động tương ứng:
+Chạy `./mvnw test`: 223 test đều qua. Các bước của kịch bản trên đều đã có test tự động tương ứng:
 
 - `RoomScreensTest`, `CustomerScreensTest`: thao tác trên từng màn hình.
 - `HotelEndToEndTest`: đi trọn một vòng từ đặt phòng tới doanh thu.

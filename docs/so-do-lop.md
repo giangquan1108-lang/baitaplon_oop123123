@@ -155,6 +155,10 @@ classDiagram
         -MonthDay seasonEnd
         -double surchargeRate
     }
+    class HolidayPricing {
+        -Set~MonthDay~ holidays
+        -double surchargeRate
+    }
     class PricingContext {
         -PricingStrategy strategy
         +setStrategy(PricingStrategy)
@@ -163,10 +167,11 @@ classDiagram
     PricingStrategy <|.. FlatRatePricing
     PricingStrategy <|.. WeekendSurchargePricing
     PricingStrategy <|.. PeakSeasonPricing
+    PricingStrategy <|.. HolidayPricing
     PricingContext o-- PricingStrategy
     ReservationService --> PricingContext : báo giá
     StayService --> PricingContext : tính tiền khi trả phòng
-    RoomPanel ..> PricingContext : quản lý đổi cách tính
+    RoomService --> PricingContext : quản lý đổi cách tính
 ```
 
 ## 4. Observer: trả phòng thì lập hóa đơn
@@ -207,12 +212,19 @@ classDiagram
         +createInvoice(CheckoutEvent) Invoice
         +applyDiscount(String, long) Invoice
     }
+    class HousekeepingService {
+        -Set~String~ pending
+        +onCheckout(CheckoutEvent)
+        +listPending() List~String~
+        +markCleaned(String)
+    }
     class ServiceUsageService {
         +recordUsage(String, String, int) ServiceUsage
     }
     CheckoutEventSource <|.. StayService
     StayLookup <|.. StayService
     CheckoutListener <|.. InvoiceService
+    CheckoutListener <|.. HousekeepingService
     StayService o-- CheckoutListener : báo cho
     StayService ..> CheckoutEvent : tạo
     InvoiceService ..> CheckoutEvent : đọc
@@ -300,6 +312,10 @@ classDiagram
         +hasPermission(Permission) boolean
         +require(Permission)
     }
+    class AccessControl {
+        <<interface>>
+        +require(Permission)
+    }
     class Screen {
         <<record>>
         title
@@ -321,6 +337,8 @@ classDiagram
     Main ..> LoginDialog
     Main ..> MainFrame
     LoginDialog --> AuthService
+    AccessControl <|.. AuthService
+    RoomService --> AccessControl : hỏi quyền, các service khác cũng vậy
     MainFrame ..> ScreenRegistry
     ScreenRegistry *-- Screen
     Refreshable <|.. BookingPanel

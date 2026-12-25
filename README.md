@@ -4,7 +4,7 @@ Bài tập lớn môn Lập trình hướng đối tượng – Đại học Bá
 
 Phần mềm chạy trên máy tính, dùng cho lễ tân và quản lý của một khách sạn nhỏ: quản lý phòng, nhận đặt phòng, làm thủ tục nhận/trả phòng, ghi nhận dịch vụ khách gọi trong thời gian lưu trú và lập hóa đơn khi khách rời đi.
 
-> Trạng thái: đã hoàn thành đủ 12 use case, có giao diện Swing, đăng nhập theo vai trò và 210 test tự động.
+> Trạng thái: đã hoàn thành đủ 12 use case, có giao diện Swing, đăng nhập theo vai trò và 223 test tự động.
 
 ## Thành viên
 
@@ -18,7 +18,7 @@ Phần mềm chạy trên máy tính, dùng cho lễ tân và quản lý của m
 - **Lễ tân**: tìm phòng trống, đặt/hủy phòng, nhận phòng, trả phòng, ghi dịch vụ cho khách, thu tiền.
 - **Quản lý**: có toàn bộ quyền của lễ tân, thêm vào đó là quản lý danh sách phòng, bảng giá dịch vụ và xem doanh thu.
 
-Mỗi tác nhân đăng nhập bằng tài khoản riêng, giao diện chỉ hiện những chức năng thuộc quyền của tài khoản đó.
+Mỗi tác nhân đăng nhập bằng tài khoản riêng, giao diện chỉ hiện những chức năng thuộc quyền của tài khoản đó, và tầng nghiệp vụ kiểm tra lại quyền trước khi thay đổi dữ liệu.
 
 ## Chức năng chính
 
@@ -98,8 +98,8 @@ Tầng `ui` không đọc file trực tiếp, tầng `repository` không chứa 
 | Mẫu | Phân hệ | Dùng để làm gì |
 |---|---|---|
 | Factory Method | 1 | Tạo đối tượng `StandardRoom`, `DeluxeRoom`, `SuiteRoom` từ loại phòng đọc trong file, nơi gọi không cần biết lớp cụ thể |
-| Strategy | 1 | Tính giá phòng theo từng cách (ngày thường, cuối tuần, mùa cao điểm); đổi cách tính mà không phải sửa `Reservation` |
-| Observer | 2 | Khi lễ tân trả phòng, bộ xử lý check-out phát sự kiện, phía hóa đơn nhận sự kiện và tự lập hóa đơn |
+| Strategy | 1 | Tính giá phòng theo từng cách (ngày thường, cuối tuần, mùa cao điểm, ngày lễ); đổi cách tính mà không phải sửa `Reservation` |
+| Observer | 2 | Khi lễ tân trả phòng, bộ xử lý check-out phát sự kiện, phía hóa đơn nhận sự kiện và tự lập hóa đơn, phòng vừa trả vào danh sách chờ dọn |
 | Builder | 2 | Dựng hóa đơn từng phần: tiền phòng, các dòng dịch vụ, giảm giá, thuế, rồi mới tạo đối tượng `Invoice` hoàn chỉnh |
 
 Observer cũng là chỗ nối hai phân hệ: bộ xử lý check-out của phân hệ 1 chỉ biết interface người nghe, không phụ thuộc vào lớp hóa đơn của phân hệ 2.
