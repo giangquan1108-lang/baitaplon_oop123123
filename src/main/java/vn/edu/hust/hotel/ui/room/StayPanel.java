@@ -13,6 +13,8 @@ import java.util.Optional;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 import vn.edu.hust.hotel.AppContext;
@@ -27,7 +29,8 @@ import vn.edu.hust.hotel.ui.TablePanel;
 import vn.edu.hust.hotel.ui.UiUtils;
 
 /**
- * UC05 – Nhận phòng, UC06 – Trả phòng. Trả phòng xong, hóa đơn do phân hệ 2 lập tự động được báo ngay.
+ * UC05 – Nhận phòng, UC06 – Trả phòng. Trả phòng xong, hóa đơn do phân hệ 2 lập tự động được báo ngay,
+ * và phòng vừa trả hiện ở dòng "Phòng chờ dọn".
  */
 public class StayPanel extends JPanel implements Refreshable {
 
@@ -35,9 +38,11 @@ public class StayPanel extends JPanel implements Refreshable {
     private final Map<String, String> guestNames = new HashMap<>();
     final TablePanel<Reservation> arrivals = new TablePanel<>(columns(false));
     final TablePanel<Reservation> inHouse = new TablePanel<>(columns(true));
+    final JComboBox<String> cleaningBox = new JComboBox<>();
+    private final JButton cleaned = new JButton("Đã dọn xong");
 
     public StayPanel(AppContext context) {
-        super(new GridLayout(2, 1, 0, 8));
+        super(new BorderLayout(0, 8));
         this.context = context;
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
@@ -46,8 +51,17 @@ public class StayPanel extends JPanel implements Refreshable {
         JButton checkOut = new JButton("Trả phòng");
         checkOut.addActionListener(e -> checkOutSelected());
 
-        add(section("Chờ nhận phòng", arrivals, checkIn));
-        add(section("Khách đang ở", inHouse, checkOut));
+        cleaned.addActionListener(e -> markCleaned());
+
+        JPanel tables = new JPanel(new GridLayout(2, 1, 0, 8));
+        tables.add(section("Chờ nhận phòng", arrivals, checkIn));
+        tables.add(section("Khách đang ở", inHouse, checkOut));
+        JPanel cleaning = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        cleaning.add(new JLabel("Phòng chờ dọn"));
+        cleaning.add(cleaningBox);
+        cleaning.add(cleaned);
+        add(tables, BorderLayout.CENTER);
+        add(cleaning, BorderLayout.SOUTH);
         refresh();
     }
 
@@ -87,6 +101,9 @@ public class StayPanel extends JPanel implements Refreshable {
             arrivals.setRows(context.getReservations().listByStatus(ReservationStatus.BOOKED).stream()
                     .sorted(byDate).toList());
             inHouse.setRows(context.getStays().listCurrentStays().stream().sorted(byDate).toList());
+            cleaningBox.removeAllItems();
+            context.getHousekeeping().listPending().forEach(cleaningBox::addItem);
+            cleaned.setEnabled(cleaningBox.getItemCount() > 0);
         });
     }
 
@@ -125,6 +142,16 @@ public class StayPanel extends JPanel implements Refreshable {
                         + ".\nThu tiền ở tab Hóa đơn.";
             }
             UiUtils.showInfo(this, message);
+        });
+    }
+
+    void markCleaned() {
+        UiUtils.run(this, () -> {
+            String room = (String) cleaningBox.getSelectedItem();
+            if (room != null) {
+                context.getHousekeeping().markCleaned(room);
+                refresh();
+            }
         });
     }
 
