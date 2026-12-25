@@ -226,6 +226,19 @@ class RoomScreensTest {
     }
 
     @Test
+    void holidayPricingCanBeChosenByManager() {
+        RoomPanel rooms = new RoomPanel(context);
+        rooms.strategyBox.setSelectedIndex(3);
+        rooms.applyStrategy();
+
+        assertTrue(dialogs.lastInfo().contains("ngày lễ 50%"), dialogs.lastInfo());
+        // Đêm 31/12 giá thường 800.000, đêm 1/1 phụ thu 50%.
+        BookingPanel.Offer offer = searchDeluxe("31/12/2026", "02/01/2027").table.getRows().stream()
+                .filter(o -> o.room().getNumber().equals("201")).findFirst().orElseThrow();
+        assertEquals(2_000_000, offer.quote());
+    }
+
+    @Test
     void changingPricingStrategyChangesQuote() {
         RoomPanel rooms = new RoomPanel(context);
         rooms.strategyBox.setSelectedIndex(1);

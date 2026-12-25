@@ -67,6 +67,27 @@ class PricingStrategyTest {
     }
 
     @Test
+    void holidaySurchargeAppliesOnlyToNightsStartingOnAHoliday() {
+        HolidayPricing holiday = new HolidayPricing(HolidayPricing.SOLAR_HOLIDAYS, 0.5);
+
+        // Đêm 29/4 giá thường, 30/4 và 1/5 có phụ thu, 2/5 giá thường.
+        assertEquals(500_000 + 750_000 + 750_000 + 500_000,
+                holiday.calculate(ROOM, LocalDate.of(2027, 4, 29), LocalDate.of(2027, 5, 3)));
+    }
+
+    @Test
+    void holidaysRepeatEveryYear() {
+        HolidayPricing holiday = new HolidayPricing(HolidayPricing.SOLAR_HOLIDAYS, 0.5);
+
+        assertTrue(holiday.isHoliday(LocalDate.of(2026, 9, 2)));
+        assertTrue(holiday.isHoliday(LocalDate.of(2027, 1, 1)));
+        assertFalse(holiday.isHoliday(LocalDate.of(2026, 12, 31)));
+        // Đêm 31/12 giá thường, đêm 1/1 có phụ thu.
+        assertEquals(500_000 + 750_000,
+                holiday.calculate(ROOM, LocalDate.of(2026, 12, 31), LocalDate.of(2027, 1, 2)));
+    }
+
+    @Test
     void surchargeIsRoundedHalfUpPerNight() {
         Room cheap = RoomFactory.createRoom(RoomType.STANDARD, "1", 5, true);
         Room odd = RoomFactory.createRoom(RoomType.STANDARD, "2", 333_333, true);
