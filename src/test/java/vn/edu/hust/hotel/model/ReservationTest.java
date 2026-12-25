@@ -26,6 +26,13 @@ class ReservationTest {
         return Reservation.book("R0001", "G0001", room, D15, D17, 2, NOW);
     }
 
+    private static Reservation checkedOut() {
+        Reservation r = booking();
+        r.checkIn(D15.atTime(14, 0));
+        r.checkOut(D17.atTime(11, 0), 1_600_000);
+        return r;
+    }
+
     @Test
     void bookSnapshotsRoomTypeAndPrice() {
         Reservation r = booking();
@@ -67,6 +74,32 @@ class ReservationTest {
         assertEquals(ReservationStatus.CANCELLED, r.getStatus());
         assertThrows(ValidationException.class, r::cancel);
         assertThrows(ValidationException.class, () -> r.checkIn(NOW));
+    }
+
+    @Test
+    void checkedOutReservationCannotBeCancelled() {
+        Reservation r = checkedOut();
+
+        assertThrows(ValidationException.class, r::cancel);
+        assertEquals(ReservationStatus.CHECKED_OUT, r.getStatus());
+    }
+
+    @Test
+    void checkedOutReservationCannotCheckInAgain() {
+        Reservation r = checkedOut();
+
+        assertThrows(ValidationException.class, () -> r.checkIn(D17.atTime(14, 0)));
+        assertEquals(ReservationStatus.CHECKED_OUT, r.getStatus());
+    }
+
+    @Test
+    void cancelledReservationCannotCheckOut() {
+        Reservation r = booking();
+        r.cancel();
+
+        assertThrows(ValidationException.class, () -> r.checkOut(D17.atTime(11, 0), 1));
+        assertEquals(ReservationStatus.CANCELLED, r.getStatus());
+        assertEquals(0, r.getRoomCharge());
     }
 
     @Test
