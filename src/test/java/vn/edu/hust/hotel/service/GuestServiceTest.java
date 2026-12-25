@@ -25,7 +25,7 @@ class GuestServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new GuestService(new CsvGuestRepository(dataDir));
+        service = new GuestService(new CsvGuestRepository(dataDir), TestAccess.ALLOW_ALL);
     }
 
     @Test
@@ -86,7 +86,7 @@ class GuestServiceTest {
 
         service.updateGuest(guest.getId(), "Nguyễn Văn An", "001090012345", "+84912345678", "an@example.com", "VN");
 
-        Guest reloaded = new GuestService(new CsvGuestRepository(dataDir)).getGuest(guest.getId());
+        Guest reloaded = new GuestService(new CsvGuestRepository(dataDir), TestAccess.ALLOW_ALL).getGuest(guest.getId());
         assertEquals("Nguyễn Văn An", reloaded.getFullName());
         assertEquals("+84912345678", reloaded.getPhone());
         assertEquals(1, service.listAll().size());

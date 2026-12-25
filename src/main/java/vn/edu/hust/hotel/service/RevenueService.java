@@ -10,6 +10,7 @@ import vn.edu.hust.hotel.exception.DataAccessException;
 import vn.edu.hust.hotel.exception.ValidationException;
 import vn.edu.hust.hotel.model.Invoice;
 import vn.edu.hust.hotel.model.Payment;
+import vn.edu.hust.hotel.model.Permission;
 import vn.edu.hust.hotel.model.RevenueReport;
 import vn.edu.hust.hotel.repository.InvoiceRepository;
 import vn.edu.hust.hotel.repository.PaymentRepository;
@@ -22,14 +23,17 @@ public class RevenueService {
 
     private final InvoiceRepository invoices;
     private final PaymentRepository payments;
+    private final AccessControl access;
 
-    public RevenueService(InvoiceRepository invoices, PaymentRepository payments) {
+    public RevenueService(InvoiceRepository invoices, PaymentRepository payments, AccessControl access) {
         this.invoices = Objects.requireNonNull(invoices);
         this.payments = Objects.requireNonNull(payments);
+        this.access = Objects.requireNonNull(access);
     }
 
     /** Thống kê các hóa đơn thanh toán từ ngày {@code from} đến ngày {@code to}, tính cả hai ngày. */
     public RevenueReport report(LocalDate from, LocalDate to) {
+        access.require(Permission.VIEW_REVENUE);
         if (from == null || to == null) {
             throw new ValidationException("Chưa chọn ngày bắt đầu hoặc ngày kết thúc");
         }

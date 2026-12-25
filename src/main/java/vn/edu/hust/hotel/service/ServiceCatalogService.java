@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
 
 import vn.edu.hust.hotel.exception.NotFoundException;
 import vn.edu.hust.hotel.exception.ValidationException;
+import vn.edu.hust.hotel.model.Permission;
 import vn.edu.hust.hotel.model.ServiceCategory;
 import vn.edu.hust.hotel.model.ServiceItem;
 import vn.edu.hust.hotel.repository.ServiceItemRepository;
@@ -20,12 +21,15 @@ public class ServiceCatalogService {
     private static final Pattern CODE = Pattern.compile("[A-Z0-9_-]{1,20}");
 
     private final ServiceItemRepository items;
+    private final AccessControl access;
 
-    public ServiceCatalogService(ServiceItemRepository items) {
+    public ServiceCatalogService(ServiceItemRepository items, AccessControl access) {
         this.items = Objects.requireNonNull(items);
+        this.access = Objects.requireNonNull(access);
     }
 
     public ServiceItem addService(String code, String name, ServiceCategory category, long unitPrice) {
+        access.require(Permission.MANAGE_SERVICE_CATALOG);
         String normalizedCode = normalizeCode(code);
         if (items.findByCode(normalizedCode).isPresent()) {
             throw new ValidationException("Mã dịch vụ " + normalizedCode + " đã tồn tại");
@@ -38,6 +42,7 @@ public class ServiceCatalogService {
 
     /** Sửa tên, nhóm và giá. Giá mới chỉ áp dụng cho các lần gọi dịch vụ từ nay về sau. */
     public ServiceItem updateService(String code, String name, ServiceCategory category, long unitPrice) {
+        access.require(Permission.MANAGE_SERVICE_CATALOG);
         ServiceItem item = getService(code);
         applyFields(item, name, category, unitPrice);
         items.save(item);
@@ -70,6 +75,7 @@ public class ServiceCatalogService {
     }
 
     private ServiceItem setActive(String code, boolean active) {
+        access.require(Permission.MANAGE_SERVICE_CATALOG);
         ServiceItem item = getService(code);
         item.setActive(active);
         items.save(item);

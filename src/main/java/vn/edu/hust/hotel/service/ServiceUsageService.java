@@ -7,6 +7,7 @@ import java.util.Objects;
 
 import vn.edu.hust.hotel.exception.NotFoundException;
 import vn.edu.hust.hotel.exception.ValidationException;
+import vn.edu.hust.hotel.model.Permission;
 import vn.edu.hust.hotel.model.ServiceItem;
 import vn.edu.hust.hotel.model.ServiceUsage;
 import vn.edu.hust.hotel.repository.ServiceItemRepository;
@@ -21,13 +22,15 @@ public class ServiceUsageService {
     private final ServiceItemRepository items;
     private final StayLookup stays;
     private final Clock clock;
+    private final AccessControl access;
 
     public ServiceUsageService(ServiceUsageRepository usages, ServiceItemRepository items, StayLookup stays,
-            Clock clock) {
+            Clock clock, AccessControl access) {
         this.usages = Objects.requireNonNull(usages);
         this.items = Objects.requireNonNull(items);
         this.stays = Objects.requireNonNull(stays);
         this.clock = Objects.requireNonNull(clock);
+        this.access = Objects.requireNonNull(access);
     }
 
     /**
@@ -35,6 +38,7 @@ public class ServiceUsageService {
      * nên đổi giá trong danh mục sau này không làm đổi số tiền đã ghi.
      */
     public ServiceUsage recordUsage(String reservationId, String serviceCode, int quantity) {
+        access.require(Permission.RECORD_SERVICES);
         String resId = TextUtils.required(reservationId, "Mã đặt phòng");
         if (stays.findActiveStay(resId).isEmpty()) {
             throw new ValidationException("Đặt phòng " + resId + " không có lượt lưu trú đang diễn ra"

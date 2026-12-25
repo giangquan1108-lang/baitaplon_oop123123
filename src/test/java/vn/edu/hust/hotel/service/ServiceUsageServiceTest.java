@@ -33,8 +33,8 @@ class ServiceUsageServiceTest {
     void setUp() {
         stays = new FakeStayLookup();
         CsvServiceItemRepository items = new CsvServiceItemRepository(dataDir);
-        catalog = new ServiceCatalogService(items);
-        service = new ServiceUsageService(new CsvServiceUsageRepository(dataDir), items, stays, new MutableClock(NOW));
+        catalog = new ServiceCatalogService(items, TestAccess.ALLOW_ALL);
+        service = new ServiceUsageService(new CsvServiceUsageRepository(dataDir), items, stays, new MutableClock(NOW), TestAccess.ALLOW_ALL);
         catalog.addService("BF01", "Bữa sáng", ServiceCategory.FOOD_BEVERAGE, 150_000);
         stays.checkIn("R001", "G0001", "101");
     }

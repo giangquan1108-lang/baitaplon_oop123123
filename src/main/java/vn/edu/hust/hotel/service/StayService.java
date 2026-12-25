@@ -12,6 +12,7 @@ import vn.edu.hust.hotel.exception.HotelException;
 import vn.edu.hust.hotel.exception.NotFoundException;
 import vn.edu.hust.hotel.exception.ValidationException;
 import vn.edu.hust.hotel.model.CheckoutEvent;
+import vn.edu.hust.hotel.model.Permission;
 import vn.edu.hust.hotel.model.Reservation;
 import vn.edu.hust.hotel.model.ReservationStatus;
 import vn.edu.hust.hotel.model.StayInfo;
@@ -30,16 +31,19 @@ public class StayService implements StayLookup, CheckoutEventSource {
     private final ReservationRepository reservations;
     private final PricingContext pricing;
     private final Clock clock;
+    private final AccessControl access;
     private final List<CheckoutListener> listeners = new CopyOnWriteArrayList<>();
 
-    public StayService(ReservationRepository reservations, PricingContext pricing, Clock clock) {
+    public StayService(ReservationRepository reservations, PricingContext pricing, Clock clock, AccessControl access) {
         this.reservations = Objects.requireNonNull(reservations);
         this.pricing = Objects.requireNonNull(pricing);
         this.clock = Objects.requireNonNull(clock);
+        this.access = Objects.requireNonNull(access);
     }
 
     /** Nhận phòng: chỉ được trong khoảng từ ngày nhận tới trước ngày trả đã đặt. */
     public Reservation checkIn(String reservationId) {
+        access.require(Permission.HANDLE_STAYS);
         Reservation reservation = getReservation(reservationId);
         LocalDateTime now = LocalDateTime.now(clock);
         LocalDate today = now.toLocalDate();
@@ -52,7 +56,7 @@ public class StayService implements StayLookup, CheckoutEventSource {
                 throw new ValidationException("Đặt phòng " + reservation.getId() + " đã quá ngày trả phòng "
                         + reservation.getCheckOutDate() + ", không thể nhận phòng");
             }
-                        boolean occupied = reservations.findByRoomNumber(reservation.getRoomNumber()).stream()
+            boolean occupied = reservations.findByRoomNumber(reservation.getRoomNumber()).stream()
                     .anyMatch(r -> r.getStatus() == ReservationStatus.CHECKED_IN);
             if (occupied) {
                 throw new ValidationException("Phòng " + reservation.getRoomNumber()
@@ -72,6 +76,7 @@ public class StayService implements StayLookup, CheckoutEventSource {
      *                        {@link #republishCheckout(String)} để báo lại
      */
     public Reservation checkOut(String reservationId) {
+        access.require(Permission.HANDLE_STAYS);
         Reservation reservation = getReservation(reservationId);
         if (reservation.getStatus() != ReservationStatus.CHECKED_IN) {
             throw new ValidationException("Đặt phòng " + reservation.getId() + " đang ở trạng thái '"
@@ -92,6 +97,7 @@ public class StayService implements StayLookup, CheckoutEventSource {
 
     /** Báo lại sự kiện trả phòng của một lượt đã trả phòng (ví dụ khi lần báo trước bị lỗi). */
     public void republishCheckout(String reservationId) {
+        access.require(Permission.HANDLE_STAYS);
         Reservation reservation = getReservation(reservationId);
         if (reservation.getStatus() != ReservationStatus.CHECKED_OUT) {
             throw new ValidationException("Đặt phòng " + reservation.getId() + " chưa trả phòng");

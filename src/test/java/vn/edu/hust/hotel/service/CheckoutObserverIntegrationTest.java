@@ -35,11 +35,11 @@ class CheckoutObserverIntegrationTest {
         FakeCheckoutEventSource checkoutDesk = new FakeCheckoutEventSource();
         CsvServiceItemRepository items = new CsvServiceItemRepository(dataDir);
         CsvServiceUsageRepository usages = new CsvServiceUsageRepository(dataDir);
-        ServiceCatalogService catalog = new ServiceCatalogService(items);
+        ServiceCatalogService catalog = new ServiceCatalogService(items, TestAccess.ALLOW_ALL);
         catalog.addService("SP01", "Massage 60 phút", ServiceCategory.SPA, 450_000);
         catalog.addService("MB01", "Nước suối", ServiceCategory.FOOD_BEVERAGE, 20_000);
-        ServiceUsageService usageService = new ServiceUsageService(usages, items, stays, clock);
-        InvoiceService invoiceService = new InvoiceService(new CsvInvoiceRepository(dataDir), usages, 0.1, clock);
+        ServiceUsageService usageService = new ServiceUsageService(usages, items, stays, clock, TestAccess.ALLOW_ALL);
+        InvoiceService invoiceService = new InvoiceService(new CsvInvoiceRepository(dataDir), usages, 0.1, clock, TestAccess.ALLOW_ALL);
         invoiceService.registerWith(checkoutDesk);
 
         stays.checkIn("R100", "G0005", "305");

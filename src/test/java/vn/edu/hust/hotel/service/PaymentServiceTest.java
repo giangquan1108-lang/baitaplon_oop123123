@@ -40,10 +40,10 @@ class PaymentServiceTest {
     void setUp() {
         MutableClock clock = new MutableClock(NOW);
         InvoiceService invoices = new InvoiceService(new CsvInvoiceRepository(dataDir),
-                new CsvServiceUsageRepository(dataDir), 0.1, clock);
+                new CsvServiceUsageRepository(dataDir), 0.1, clock, TestAccess.ALLOW_ALL);
         invoice = invoices.createInvoice(new CheckoutEvent("R001", "G0001", "101",
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 3), 1_250_000));
-        service = new PaymentService(new CsvInvoiceRepository(dataDir), new CsvPaymentRepository(dataDir), clock);
+        service = new PaymentService(new CsvInvoiceRepository(dataDir), new CsvPaymentRepository(dataDir), clock, TestAccess.ALLOW_ALL);
     }
 
     @ParameterizedTest
