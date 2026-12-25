@@ -9,6 +9,7 @@ import java.util.Objects;
 
 import vn.edu.hust.hotel.exception.NotFoundException;
 import vn.edu.hust.hotel.exception.ValidationException;
+import vn.edu.hust.hotel.model.Permission;
 import vn.edu.hust.hotel.model.Reservation;
 import vn.edu.hust.hotel.model.ReservationStatus;
 import vn.edu.hust.hotel.model.Room;
@@ -32,14 +33,16 @@ public class ReservationService {
     private final GuestRepository guests;
     private final PricingContext pricing;
     private final Clock clock;
+    private final AccessControl access;
 
     public ReservationService(ReservationRepository reservations, RoomRepository rooms, GuestRepository guests,
-            PricingContext pricing, Clock clock) {
+            PricingContext pricing, Clock clock, AccessControl access) {
         this.reservations = Objects.requireNonNull(reservations);
         this.rooms = Objects.requireNonNull(rooms);
         this.guests = Objects.requireNonNull(guests);
         this.pricing = Objects.requireNonNull(pricing);
         this.clock = Objects.requireNonNull(clock);
+        this.access = Objects.requireNonNull(access);
     }
 
     /**
@@ -71,6 +74,7 @@ public class ReservationService {
 
     /** Đặt phòng cho khách. Loại và giá cơ bản của phòng được chốt vào đặt phòng. */
     public Reservation book(String guestId, String roomNumber, LocalDate from, LocalDate to, int numberOfGuests) {
+        access.require(Permission.BOOK_ROOMS);
         String gid = TextUtils.required(guestId, "Mã khách");
         if (guests.findById(gid).isEmpty()) {
             throw new NotFoundException("Không tìm thấy khách có mã " + gid);
@@ -95,6 +99,7 @@ public class ReservationService {
 
     /** Hủy đặt phòng chưa nhận phòng. */
     public Reservation cancel(String reservationId) {
+        access.require(Permission.BOOK_ROOMS);
         Reservation reservation = getReservation(reservationId);
         reservation.cancel();
         reservations.save(reservation);

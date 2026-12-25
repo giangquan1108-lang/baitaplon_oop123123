@@ -14,7 +14,7 @@ import vn.edu.hust.hotel.repository.UserRepository;
 /**
  * Đăng nhập, đăng xuất và kiểm tra quyền của người đang dùng chương trình.
  */
-public class AuthService {
+public class AuthService implements AccessControl {
 
     /** Một thông báo chung cho mọi lần đăng nhập sai, để không lộ tên đăng nhập nào đang tồn tại. */
     static final String LOGIN_FAILED = "Tên đăng nhập hoặc mật khẩu không đúng";
@@ -62,6 +62,7 @@ public class AuthService {
     }
 
     /** Báo lỗi nếu chưa đăng nhập hoặc người dùng hiện tại không có quyền này. */
+    @Override
     public void require(Permission permission) {
         if (currentUser == null) {
             throw new AccessDeniedException("Bạn cần đăng nhập để dùng chức năng này");

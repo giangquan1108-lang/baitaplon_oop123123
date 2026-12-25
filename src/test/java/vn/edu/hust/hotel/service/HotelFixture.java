@@ -39,14 +39,14 @@ class HotelFixture {
         CsvInvoiceRepository invoiceRepo = new CsvInvoiceRepository(dataDir);
         CsvPaymentRepository paymentRepo = new CsvPaymentRepository(dataDir);
 
-        guests = new GuestService(guestRepo);
-        rooms = new RoomService(roomRepo, reservationRepo);
-        reservations = new ReservationService(reservationRepo, roomRepo, guestRepo, pricing, clock);
-        stays = new StayService(reservationRepo, pricing, clock);
-        catalog = new ServiceCatalogService(itemRepo);
-        usages = new ServiceUsageService(usageRepo, itemRepo, stays, clock);
-        invoices = new InvoiceService(invoiceRepo, usageRepo, 0.1, clock);
-        payments = new PaymentService(invoiceRepo, paymentRepo, clock);
-        revenue = new RevenueService(invoiceRepo, paymentRepo);
+        guests = new GuestService(guestRepo, TestAccess.ALLOW_ALL);
+        rooms = new RoomService(roomRepo, reservationRepo, pricing, TestAccess.ALLOW_ALL);
+        reservations = new ReservationService(reservationRepo, roomRepo, guestRepo, pricing, clock, TestAccess.ALLOW_ALL);
+        stays = new StayService(reservationRepo, pricing, clock, TestAccess.ALLOW_ALL);
+        catalog = new ServiceCatalogService(itemRepo, TestAccess.ALLOW_ALL);
+        usages = new ServiceUsageService(usageRepo, itemRepo, stays, clock, TestAccess.ALLOW_ALL);
+        invoices = new InvoiceService(invoiceRepo, usageRepo, 0.1, clock, TestAccess.ALLOW_ALL);
+        payments = new PaymentService(invoiceRepo, paymentRepo, clock, TestAccess.ALLOW_ALL);
+        revenue = new RevenueService(invoiceRepo, paymentRepo, TestAccess.ALLOW_ALL);
     }
 }

@@ -10,6 +10,7 @@ import vn.edu.hust.hotel.exception.NotFoundException;
 import vn.edu.hust.hotel.exception.ValidationException;
 import vn.edu.hust.hotel.model.CheckoutEvent;
 import vn.edu.hust.hotel.model.Invoice;
+import vn.edu.hust.hotel.model.Permission;
 import vn.edu.hust.hotel.model.ServiceUsage;
 import vn.edu.hust.hotel.repository.InvoiceRepository;
 import vn.edu.hust.hotel.repository.ServiceUsageRepository;
@@ -27,11 +28,13 @@ public class InvoiceService implements CheckoutListener {
     private final ServiceUsageRepository usages;
     private final double taxRate;
     private final Clock clock;
+    private final AccessControl access;
 
     /**
      * @param taxRate thuế suất áp cho hóa đơn mới, từ 0 đến 1 (lấy từ {@code tax.rate} trong file cấu hình)
      */
-    public InvoiceService(InvoiceRepository invoices, ServiceUsageRepository usages, double taxRate, Clock clock) {
+    public InvoiceService(InvoiceRepository invoices, ServiceUsageRepository usages, double taxRate, Clock clock,
+            AccessControl access) {
         if (taxRate < 0 || taxRate > 1) {
             throw new ValidationException("Thuế suất phải nằm trong khoảng 0 đến 1, đang là " + taxRate);
         }
@@ -39,6 +42,7 @@ public class InvoiceService implements CheckoutListener {
         this.usages = Objects.requireNonNull(usages);
         this.taxRate = taxRate;
         this.clock = Objects.requireNonNull(clock);
+        this.access = Objects.requireNonNull(access);
     }
 
     /** Đăng ký nhận sự kiện trả phòng. */
@@ -54,6 +58,7 @@ public class InvoiceService implements CheckoutListener {
     /**
      * Lập hóa đơn cho lượt lưu trú vừa trả phòng: tiền phòng lấy từ sự kiện, các dòng dịch vụ lấy từ
      * những lần khách gọi dịch vụ đã ghi. Mỗi đặt phòng chỉ có một hóa đơn; nếu đã có thì trả về hóa đơn cũ.
+     * Hàm này không hỏi quyền vì là bước tự động của việc trả phòng, mà quyền trả phòng đã được kiểm tra.
      */
     public Invoice createInvoice(CheckoutEvent event) {
         Objects.requireNonNull(event, "event");
@@ -76,6 +81,7 @@ public class InvoiceService implements CheckoutListener {
 
     /** Áp mức giảm giá (đồng) cho hóa đơn chưa thanh toán; thuế và tổng tiền được tính lại. */
     public Invoice applyDiscount(String invoiceId, long discount) {
+        access.require(Permission.HANDLE_BILLING);
         Invoice invoice = getInvoice(invoiceId);
         if (invoice.isPaid()) {
             throw new ValidationException("Hóa đơn " + invoiceId + " đã thanh toán, không thể giảm giá");

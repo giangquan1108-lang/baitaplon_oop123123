@@ -26,7 +26,7 @@ class ServiceCatalogServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ServiceCatalogService(new CsvServiceItemRepository(dataDir));
+        service = new ServiceCatalogService(new CsvServiceItemRepository(dataDir), TestAccess.ALLOW_ALL);
     }
 
     @Test
@@ -61,7 +61,7 @@ class ServiceCatalogServiceTest {
 
         service.updateService("LD01", "Giặt ủi (kg)", ServiceCategory.LAUNDRY, 60_000);
 
-        ServiceItem reloaded = new ServiceCatalogService(new CsvServiceItemRepository(dataDir)).getService("LD01");
+        ServiceItem reloaded = new ServiceCatalogService(new CsvServiceItemRepository(dataDir), TestAccess.ALLOW_ALL).getService("LD01");
         assertEquals(60_000, reloaded.getUnitPrice());
         assertEquals("Giặt ủi (kg)", reloaded.getName());
         assertThrows(ValidationException.class,

@@ -42,10 +42,10 @@ class InvoiceServiceTest {
         stays = new FakeStayLookup();
         CsvServiceItemRepository items = new CsvServiceItemRepository(dataDir);
         CsvServiceUsageRepository usages = new CsvServiceUsageRepository(dataDir);
-        new ServiceCatalogService(items).addService("BF01", "Bữa sáng", ServiceCategory.FOOD_BEVERAGE, 150_000);
-        new ServiceCatalogService(items).addService("LD01", "Giặt ủi", ServiceCategory.LAUNDRY, 50_000);
-        usageService = new ServiceUsageService(usages, items, stays, clock);
-        service = new InvoiceService(new CsvInvoiceRepository(dataDir), usages, 0.1, clock);
+        new ServiceCatalogService(items, TestAccess.ALLOW_ALL).addService("BF01", "Bữa sáng", ServiceCategory.FOOD_BEVERAGE, 150_000);
+        new ServiceCatalogService(items, TestAccess.ALLOW_ALL).addService("LD01", "Giặt ủi", ServiceCategory.LAUNDRY, 50_000);
+        usageService = new ServiceUsageService(usages, items, stays, clock, TestAccess.ALLOW_ALL);
+        service = new InvoiceService(new CsvInvoiceRepository(dataDir), usages, 0.1, clock, TestAccess.ALLOW_ALL);
     }
 
     private static CheckoutEvent checkout(String reservationId, long roomCharge) {
@@ -106,7 +106,7 @@ class InvoiceServiceTest {
     @Test
     void rejectsDiscountAfterPayment() {
         Invoice invoice = service.createInvoice(checkout("R001", 1_000_000));
-        new PaymentService(new CsvInvoiceRepository(dataDir), new CsvPaymentRepository(dataDir), clock)
+        new PaymentService(new CsvInvoiceRepository(dataDir), new CsvPaymentRepository(dataDir), clock, TestAccess.ALLOW_ALL)
                 .pay(invoice.getId(), PaymentMethod.CARD, invoice.getTotal());
 
         assertThrows(ValidationException.class, () -> service.applyDiscount(invoice.getId(), 10_000));
@@ -121,14 +121,14 @@ class InvoiceServiceTest {
     @Test
     void rejectsInvalidTaxRate() {
         assertThrows(ValidationException.class, () -> new InvoiceService(
-                new CsvInvoiceRepository(dataDir), new CsvServiceUsageRepository(dataDir), 1.2, clock));
+                new CsvInvoiceRepository(dataDir), new CsvServiceUsageRepository(dataDir), 1.2, clock, TestAccess.ALLOW_ALL));
     }
 
     @Test
     void listsUnpaidInvoices() {
         service.createInvoice(checkout("R001", 100_000));
         Invoice paid = service.createInvoice(checkout("R002", 200_000));
-        new PaymentService(new CsvInvoiceRepository(dataDir), new CsvPaymentRepository(dataDir), clock)
+        new PaymentService(new CsvInvoiceRepository(dataDir), new CsvPaymentRepository(dataDir), clock, TestAccess.ALLOW_ALL)
                 .pay(paid.getId(), PaymentMethod.TRANSFER, paid.getTotal());
 
         assertEquals(1, service.listUnpaid().size());

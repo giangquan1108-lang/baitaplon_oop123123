@@ -158,11 +158,11 @@ public class RoomPanel extends JPanel implements Refreshable {
 
     void applyStrategy() {
         PricingStrategy strategy = (PricingStrategy) strategyBox.getSelectedItem();
-        if (strategy != null) {
-            context.getPricing().setStrategy(strategy);
+        UiUtils.run(this, () -> {
+            context.getRooms().changePricing(strategy);
             UiUtils.showInfo(this, "Từ giờ giá phòng được tính theo: " + strategy.getName()
                     + ".\nCách tính này áp dụng cho tới khi tắt chương trình.");
-        }
+        });
     }
 
     private void clearForm() {

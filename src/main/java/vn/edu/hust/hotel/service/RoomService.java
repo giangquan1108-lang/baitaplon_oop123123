@@ -7,11 +7,14 @@ import java.util.regex.Pattern;
 
 import vn.edu.hust.hotel.exception.NotFoundException;
 import vn.edu.hust.hotel.exception.ValidationException;
+import vn.edu.hust.hotel.model.Permission;
 import vn.edu.hust.hotel.model.Room;
 import vn.edu.hust.hotel.model.RoomFactory;
 import vn.edu.hust.hotel.model.RoomType;
 import vn.edu.hust.hotel.repository.ReservationRepository;
 import vn.edu.hust.hotel.repository.RoomRepository;
+import vn.edu.hust.hotel.service.pricing.PricingContext;
+import vn.edu.hust.hotel.service.pricing.PricingStrategy;
 
 /**
  * UC01 – Quản lý danh sách phòng: thêm, sửa, ngừng sử dụng. Phòng không bị xóa để lịch sử đặt phòng
@@ -23,13 +26,19 @@ public class RoomService {
 
     private final RoomRepository rooms;
     private final ReservationRepository reservations;
+    private final PricingContext pricing;
+    private final AccessControl access;
 
-    public RoomService(RoomRepository rooms, ReservationRepository reservations) {
+    public RoomService(RoomRepository rooms, ReservationRepository reservations, PricingContext pricing,
+            AccessControl access) {
         this.rooms = Objects.requireNonNull(rooms);
         this.reservations = Objects.requireNonNull(reservations);
+        this.pricing = Objects.requireNonNull(pricing);
+        this.access = Objects.requireNonNull(access);
     }
 
     public Room addRoom(String number, RoomType type, long basePrice) {
+        access.require(Permission.MANAGE_ROOMS);
         String normalized = normalizeNumber(number);
         if (rooms.findByNumber(normalized).isPresent()) {
             throw new ValidationException("Phòng " + normalized + " đã tồn tại");
@@ -45,6 +54,7 @@ public class RoomService {
      * Không đổi được loại phòng khi phòng còn lượt đặt đang giữ phòng, vì sức chứa có thể thay đổi.
      */
     public Room updateRoom(String number, RoomType type, long basePrice) {
+        access.require(Permission.MANAGE_ROOMS);
         Room current = getRoom(number);
         if (type == null) {
             throw new ValidationException("Chưa chọn loại phòng");
@@ -61,6 +71,7 @@ public class RoomService {
 
     /** Ngừng sử dụng phòng; không được khi phòng còn lượt đặt chưa kết thúc. */
     public Room deactivate(String number) {
+        access.require(Permission.MANAGE_ROOMS);
         Room room = getRoom(number);
         if (hasActiveReservations(room.getNumber())) {
             throw new ValidationException("Phòng " + room.getNumber()
@@ -72,10 +83,20 @@ public class RoomService {
     }
 
     public Room reactivate(String number) {
+        access.require(Permission.MANAGE_ROOMS);
         Room room = getRoom(number);
         room.setActive(true);
         rooms.save(room);
         return room;
+    }
+
+    /** Đổi cách tính giá phòng cho mọi báo giá và mọi lần trả phòng từ nay. */
+    public void changePricing(PricingStrategy strategy) {
+        access.require(Permission.MANAGE_ROOMS);
+        if (strategy == null) {
+            throw new ValidationException("Chưa chọn cách tính giá");
+        }
+        pricing.setStrategy(strategy);
     }
 
     public Room getRoom(String number) {

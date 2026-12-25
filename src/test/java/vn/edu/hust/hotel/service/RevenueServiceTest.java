@@ -43,11 +43,11 @@ class RevenueServiceTest {
         stays = new FakeStayLookup();
         CsvServiceItemRepository items = new CsvServiceItemRepository(dataDir);
         CsvServiceUsageRepository usageRepo = new CsvServiceUsageRepository(dataDir);
-        new ServiceCatalogService(items).addService("BF01", "Bữa sáng", ServiceCategory.FOOD_BEVERAGE, 100_000);
-        usages = new ServiceUsageService(usageRepo, items, stays, clock);
-        invoices = new InvoiceService(new CsvInvoiceRepository(dataDir), usageRepo, 0.1, clock);
-        payments = new PaymentService(new CsvInvoiceRepository(dataDir), new CsvPaymentRepository(dataDir), clock);
-        service = new RevenueService(new CsvInvoiceRepository(dataDir), new CsvPaymentRepository(dataDir));
+        new ServiceCatalogService(items, TestAccess.ALLOW_ALL).addService("BF01", "Bữa sáng", ServiceCategory.FOOD_BEVERAGE, 100_000);
+        usages = new ServiceUsageService(usageRepo, items, stays, clock, TestAccess.ALLOW_ALL);
+        invoices = new InvoiceService(new CsvInvoiceRepository(dataDir), usageRepo, 0.1, clock, TestAccess.ALLOW_ALL);
+        payments = new PaymentService(new CsvInvoiceRepository(dataDir), new CsvPaymentRepository(dataDir), clock, TestAccess.ALLOW_ALL);
+        service = new RevenueService(new CsvInvoiceRepository(dataDir), new CsvPaymentRepository(dataDir), TestAccess.ALLOW_ALL);
     }
 
     /** Lập hóa đơn cho một đặt phòng, có thể kèm dịch vụ và giảm giá, rồi thanh toán vào thời điểm paidAt (nếu có). */

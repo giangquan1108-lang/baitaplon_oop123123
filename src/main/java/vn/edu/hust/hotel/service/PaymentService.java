@@ -10,6 +10,7 @@ import vn.edu.hust.hotel.exception.ValidationException;
 import vn.edu.hust.hotel.model.Invoice;
 import vn.edu.hust.hotel.model.Payment;
 import vn.edu.hust.hotel.model.PaymentMethod;
+import vn.edu.hust.hotel.model.Permission;
 import vn.edu.hust.hotel.repository.InvoiceRepository;
 import vn.edu.hust.hotel.repository.PaymentRepository;
 
@@ -21,11 +22,14 @@ public class PaymentService {
     private final InvoiceRepository invoices;
     private final PaymentRepository payments;
     private final Clock clock;
+    private final AccessControl access;
 
-    public PaymentService(InvoiceRepository invoices, PaymentRepository payments, Clock clock) {
+    public PaymentService(InvoiceRepository invoices, PaymentRepository payments, Clock clock,
+            AccessControl access) {
         this.invoices = Objects.requireNonNull(invoices);
         this.payments = Objects.requireNonNull(payments);
         this.clock = Objects.requireNonNull(clock);
+        this.access = Objects.requireNonNull(access);
     }
 
     /**
@@ -35,6 +39,7 @@ public class PaymentService {
      *                       thẻ hoặc chuyển khoản phải đúng bằng tổng hóa đơn
      */
     public Payment pay(String invoiceId, PaymentMethod method, long amountReceived) {
+        access.require(Permission.HANDLE_BILLING);
         Invoice invoice = invoices.findById(invoiceId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy hóa đơn có mã " + invoiceId));
         if (invoice.isPaid() || payments.findByInvoiceId(invoiceId).isPresent()) {

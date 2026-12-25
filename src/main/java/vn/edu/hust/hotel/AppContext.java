@@ -64,15 +64,15 @@ public class AppContext {
         CsvPaymentRepository paymentRepo = new CsvPaymentRepository(dataDir);
 
         auth = new AuthService(new CsvUserRepository(dataDir), new PasswordHasher());
-        rooms = new RoomService(roomRepo, reservationRepo);
-        reservations = new ReservationService(reservationRepo, roomRepo, guestRepo, pricing, clock);
-        stays = new StayService(reservationRepo, pricing, clock);
-        guests = new GuestService(guestRepo);
-        catalog = new ServiceCatalogService(itemRepo);
-        usages = new ServiceUsageService(usageRepo, itemRepo, stays, clock);
-        invoices = new InvoiceService(invoiceRepo, usageRepo, config.getTaxRate(), clock);
-        payments = new PaymentService(invoiceRepo, paymentRepo, clock);
-        revenue = new RevenueService(invoiceRepo, paymentRepo);
+        rooms = new RoomService(roomRepo, reservationRepo, pricing, auth);
+        reservations = new ReservationService(reservationRepo, roomRepo, guestRepo, pricing, clock, auth);
+        stays = new StayService(reservationRepo, pricing, clock, auth);
+        guests = new GuestService(guestRepo, auth);
+        catalog = new ServiceCatalogService(itemRepo, auth);
+        usages = new ServiceUsageService(usageRepo, itemRepo, stays, clock, auth);
+        invoices = new InvoiceService(invoiceRepo, usageRepo, config.getTaxRate(), clock, auth);
+        payments = new PaymentService(invoiceRepo, paymentRepo, clock, auth);
+        revenue = new RevenueService(invoiceRepo, paymentRepo, auth);
 
         // Observer: trả phòng ở phân hệ 1 thì phân hệ 2 tự lập hóa đơn.
         invoices.registerWith(stays);

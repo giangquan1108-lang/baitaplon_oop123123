@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 import vn.edu.hust.hotel.exception.NotFoundException;
 import vn.edu.hust.hotel.exception.ValidationException;
 import vn.edu.hust.hotel.model.Guest;
+import vn.edu.hust.hotel.model.Permission;
 import vn.edu.hust.hotel.repository.GuestRepository;
 
 /**
@@ -20,9 +21,11 @@ public class GuestService {
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
 
     private final GuestRepository guests;
+    private final AccessControl access;
 
-    public GuestService(GuestRepository guests) {
+    public GuestService(GuestRepository guests, AccessControl access) {
         this.guests = Objects.requireNonNull(guests);
+        this.access = Objects.requireNonNull(access);
     }
 
     /**
@@ -30,6 +33,7 @@ public class GuestService {
      * Số điện thoại và email có thể bỏ trống, nhưng nếu có thì phải đúng định dạng.
      */
     public Guest addGuest(String fullName, String idNumber, String phone, String email, String nationality) {
+        access.require(Permission.MANAGE_GUESTS);
         Guest guest = new Guest(guests.nextId(), null, null, null, null, null);
         applyFields(guest, fullName, idNumber, phone, email, nationality);
         guests.save(guest);
@@ -39,6 +43,7 @@ public class GuestService {
     /** Sửa hồ sơ khách đã có, kiểm tra như khi thêm mới. */
     public Guest updateGuest(String id, String fullName, String idNumber, String phone, String email,
             String nationality) {
+        access.require(Permission.MANAGE_GUESTS);
         Guest guest = getGuest(id);
         applyFields(guest, fullName, idNumber, phone, email, nationality);
         guests.save(guest);

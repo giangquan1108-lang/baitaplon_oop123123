@@ -14,6 +14,7 @@ import vn.edu.hust.hotel.config.AppConfig;
 
 /**
  * Dựng {@link AppContext} trên bản sao của thư mục data/ mẫu, để test không làm bẩn dữ liệu thật.
+ * Tài khoản quản lý đã đăng nhập sẵn; test về phân quyền thì tự đăng nhập lại.
  */
 public final class TestContexts {
 
@@ -34,7 +35,9 @@ public final class TestContexts {
             Files.writeString(configFile, "data.dir=" + dataDir.toString().replace('\\', '/') + "\n"
                     + "checkin.hour=14\ncheckout.hour=12\ntax.rate=0.08\n", StandardCharsets.UTF_8);
             Clock clock = Clock.fixed(now.atZone(ZONE).toInstant(), ZONE);
-            return new AppContext(AppConfig.load(configFile), clock);
+            AppContext context = new AppContext(AppConfig.load(configFile), clock);
+            context.getAuth().login("admin", "admin123");
+            return context;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
