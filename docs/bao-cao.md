@@ -116,10 +116,10 @@ Sơ đồ lớp chi tiết nằm trong [so-do-lop.md](so-do-lop.md). Một số 
 
 ### 5.2. Strategy: tính giá phòng
 
-- **Vấn đề:** giá mỗi đêm thay đổi theo chính sách (giá cố định, phụ thu cuối tuần, mùa cao điểm). Không nên viết các nhánh `if` trong `Reservation` hay trong service.
+- **Vấn đề:** giá mỗi đêm thay đổi theo chính sách (giá cố định, phụ thu cuối tuần, mùa cao điểm, ngày lễ). Không nên viết các nhánh `if` trong `Reservation` hay trong service.
 - **Cách làm:**
   - Interface `PricingStrategy` có hàm `nightlyRate(room, night)`, và hàm mặc định `calculate(room, from, to)` cộng giá các đêm.
-  - Có ba cài đặt: `FlatRatePricing`, `WeekendSurchargePricing` (phụ thu đêm thứ Sáu và thứ Bảy), `PeakSeasonPricing` (khoảng mùa có thể kéo sang năm sau).
+  - Có bốn cài đặt: `FlatRatePricing`, `WeekendSurchargePricing` (phụ thu đêm thứ Sáu và thứ Bảy), `PeakSeasonPricing` (khoảng mùa có thể kéo sang năm sau), `HolidayPricing` (các ngày lễ dương lịch).
   - `PricingContext` giữ chiến lược đang dùng. `ReservationService` (báo giá) và `StayService` (tính tiền khi trả phòng) dùng chung một context.
 - **Lợi ích:** quản lý đổi cách tính giá ngay trên tab Phòng, và báo giá lẫn tiền phòng khi trả đổi theo ngay, không cần sửa code.
 
@@ -127,8 +127,8 @@ Sơ đồ lớp chi tiết nằm trong [so-do-lop.md](so-do-lop.md). Một số 
 
 - **Vấn đề:** trả phòng thuộc phân hệ 1, còn lập hóa đơn thuộc phân hệ 2. Hai phần do hai người viết, không nên phụ thuộc lớp cụ thể của nhau.
 - **Cách làm:**
-  - `StayService` cài đặt `CheckoutEventSource` (vai chủ thể). `InvoiceService` cài đặt `CheckoutListener` (vai người nghe).
-  - `AppContext` gọi `invoices.registerWith(stays)` để nối hai bên.
+  - `StayService` cài đặt `CheckoutEventSource` (vai chủ thể). `InvoiceService` cài đặt `CheckoutListener` (vai người nghe). `HousekeepingService` là người nghe thứ hai, đưa phòng vừa trả vào danh sách chờ dọn.
+  - `AppContext` gọi `invoices.registerWith(stays)` và `housekeeping.registerWith(stays)` để nối các bên.
   - Khi trả phòng, `StayService` lưu lượt đặt rồi phát `CheckoutEvent` mang tiền phòng đã tính. `InvoiceService.onCheckout` nhận sự kiện và lập hóa đơn.
   - Nếu một người nghe bị lỗi, phòng vẫn được trả, lỗi được báo lên, và có thể gọi `republishCheckout` để phát lại sự kiện. Phía hóa đơn bỏ qua sự kiện lặp, nên mỗi lượt đặt vẫn chỉ có một hóa đơn.
 - **Lợi ích:** phân hệ 1 chỉ biết interface `CheckoutListener`. Có thể thêm người nghe khác (ví dụ gửi email cảm ơn) mà không sửa `StayService`.
@@ -149,7 +149,7 @@ Hai phân hệ chỉ gặp nhau qua 5 kiểu dùng chung, được chốt trư�
 | Kiểu | Bên cài đặt | Bên dùng |
 |---|---|---|
 | `CheckoutEvent` (record) | Phân hệ 1 tạo | Phân hệ 2 đọc |
-| `CheckoutListener` | Phân hệ 2 (`InvoiceService`) | Phân hệ 1 gọi |
+| `CheckoutListener` | Phân hệ 2 (`InvoiceService`), `HousekeepingService` | Phân hệ 1 gọi |
 | `CheckoutEventSource` | Phân hệ 1 (`StayService`) | Phân hệ 2 đăng ký |
 | `StayLookup` | Phân hệ 1 (`StayService`) | Phân hệ 2 (`ServiceUsageService`) kiểm tra khách đang ở |
 | `StayInfo` (record) | Phân hệ 1 tạo | Phân hệ 2 đọc |
@@ -183,19 +183,20 @@ Mỗi loại dữ liệu nằm trong một file CSV, mã hóa UTF-8, trong thư 
 - **Phân quyền:**
   - Mỗi nhóm chức năng có một `Permission`, và mỗi `Role` giữ tập quyền của mình. Quản lý có mọi quyền.
   - `ScreenRegistry` khai báo mỗi tab cần quyền gì. `MainFrame` chỉ dựng những tab mà tài khoản đang đăng nhập được dùng.
+  - Service kiểm tra quyền lần nữa qua interface `AccessControl` (do `AuthService` cài đặt) trước khi thay đổi dữ liệu hoặc thống kê doanh thu, nên gọi thẳng service cũng không vượt quyền được.
 
 Tài khoản dùng thử: `admin` / `admin123` (Quản lý), `letan` / `letan123` (Lễ tân).
 
 ## 9. Kiểm thử
 
-Bộ test có 210 test case trong 30 lớp test, chạy bằng `./mvnw test`.
+Bộ test có 223 test case trong 32 lớp test, chạy bằng `./mvnw test`.
 
 | Nhóm | Ví dụ lớp test | Kiểm tra gì |
 |---|---|---|
 | Model | `ReservationTest`, `InvoiceBuilderTest`, `RoomFactoryTest`, `RoleTest` | Chuyển trạng thái, tính tiền hóa đơn, làm tròn thuế, factory, quyền theo vai trò |
 | Lưu trữ | `CsvFileTest`, `CsvRepositoriesRoundTripTest`, `RoomReservationCsvTest`, `CsvUserRepositoryTest`, `SampleDataTest` | Ghi rồi đọc lại đúng, ký tự đặc biệt, báo lỗi có số dòng, dữ liệu mẫu đọc được |
 | Service | `ReservationServiceTest`, `StayServiceTest`, `InvoiceServiceTest`, `PaymentServiceTest`, `AuthServiceTest`... | Từng use case, cả trường hợp hợp lệ lẫn bị từ chối |
-| Tích hợp | `CheckoutObserverIntegrationTest`, `HotelEndToEndTest`, `AppContextTest` | Trả phòng sinh hóa đơn; đi trọn một vòng từ đặt phòng tới doanh thu |
+| Tích hợp | `CheckoutObserverIntegrationTest`, `HotelEndToEndTest`, `AppContextTest`, `ServicePermissionTest` | Trả phòng sinh hóa đơn; quyền được chặn trong service; đi trọn một vòng từ đặt phòng tới doanh thu |
 | Giao diện | `RoomScreensTest`, `CustomerScreensTest`, `ScreenRegistryTest`, `UiUtilsTest` | Gọi hàm của từng màn hình như khi bấm nút, kiểm tra kết quả và thông báo lỗi; mỗi vai trò thấy đúng các tab |
 
 Ghi chú về cách test:
@@ -206,7 +207,8 @@ Ghi chú về cách test:
 
 ## 10. Hạn chế và hướng phát triển
 
-- Cách tính giá phòng quản lý chọn trên tab Phòng chỉ áp dụng tới khi tắt chương trình, chưa được lưu lại.
+- Cách tính giá phòng quản lý chọn trên tab Phòng chỉ áp dụng tới khi tắt chương trình, chưa được lưu lại. Danh sách phòng chờ dọn cũng chỉ nằm trong bộ nhớ.
+- Giá ngày lễ mới có các ngày dương lịch, chưa có Tết Nguyên đán.
 - Giờ nhận/trả phòng trong `app.properties` (`checkin.hour`, `checkout.hour`) mới được đọc và kiểm tra, chưa dùng để tính phụ thu nhận sớm hay trả muộn.
 - Lượt đặt mà khách không đến vẫn giữ phòng cho tới khi lễ tân hủy; chưa có chức năng tự hủy.
 - Dữ liệu CSV phù hợp với một máy dùng một lúc; nhiều máy cùng ghi một thư mục dữ liệu có thể ghi đè lẫn nhau.
