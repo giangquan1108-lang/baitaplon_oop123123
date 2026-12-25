@@ -185,6 +185,25 @@ class RoomScreensTest {
     }
 
     @Test
+    void checkedOutRoomWaitsForCleaningUntilMarked() {
+        Guest guest = context.getGuests().listAll().get(0);
+        Reservation r = context.getReservations().book(guest.getId(), "201",
+                LocalDate.of(2026, 12, 14), LocalDate.of(2026, 12, 16), 2);
+        context.getStays().checkIn(r.getId());
+        StayPanel panel = new StayPanel(context);
+        assertEquals(0, panel.cleaningBox.getItemCount());
+
+        panel.inHouse.select(panel.inHouse.getRows().get(0));
+        panel.checkOutSelected();
+        assertEquals(1, panel.cleaningBox.getItemCount());
+        assertEquals("201", panel.cleaningBox.getItemAt(0));
+
+        panel.markCleaned();
+        assertNull(dialogs.lastError());
+        assertEquals(0, panel.cleaningBox.getItemCount());
+    }
+
+    @Test
     void checkInBeforeArrivalDateShowsError() {
         Guest guest = context.getGuests().listAll().get(0);
         context.getReservations().book(guest.getId(), "201", LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 22), 1);

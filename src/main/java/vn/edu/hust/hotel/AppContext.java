@@ -15,6 +15,7 @@ import vn.edu.hust.hotel.repository.csv.CsvServiceUsageRepository;
 import vn.edu.hust.hotel.repository.csv.CsvUserRepository;
 import vn.edu.hust.hotel.service.AuthService;
 import vn.edu.hust.hotel.service.GuestService;
+import vn.edu.hust.hotel.service.HousekeepingService;
 import vn.edu.hust.hotel.service.InvoiceService;
 import vn.edu.hust.hotel.service.PasswordHasher;
 import vn.edu.hust.hotel.service.PaymentService;
@@ -45,6 +46,7 @@ public class AppContext {
     private final InvoiceService invoices;
     private final PaymentService payments;
     private final RevenueService revenue;
+    private final HousekeepingService housekeeping;
 
     public AppContext(AppConfig config) {
         this(config, Clock.systemDefaultZone());
@@ -74,8 +76,11 @@ public class AppContext {
         payments = new PaymentService(invoiceRepo, paymentRepo, clock, auth);
         revenue = new RevenueService(invoiceRepo, paymentRepo, auth);
 
-        // Observer: trả phòng ở phân hệ 1 thì phân hệ 2 tự lập hóa đơn.
+        housekeeping = new HousekeepingService(auth);
+
+        // Observer: trả phòng ở phân hệ 1 thì hóa đơn được lập và phòng vào danh sách chờ dọn.
         invoices.registerWith(stays);
+        housekeeping.registerWith(stays);
     }
 
     public AppConfig getConfig() {
@@ -128,5 +133,9 @@ public class AppContext {
 
     public RevenueService getRevenue() {
         return revenue;
+    }
+
+    public HousekeepingService getHousekeeping() {
+        return housekeeping;
     }
 }
