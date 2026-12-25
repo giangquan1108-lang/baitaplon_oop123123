@@ -18,6 +18,7 @@ import vn.edu.hust.hotel.AppContext;
 import vn.edu.hust.hotel.model.Room;
 import vn.edu.hust.hotel.model.RoomType;
 import vn.edu.hust.hotel.service.pricing.FlatRatePricing;
+import vn.edu.hust.hotel.service.pricing.HolidayPricing;
 import vn.edu.hust.hotel.service.pricing.PeakSeasonPricing;
 import vn.edu.hust.hotel.service.pricing.PricingStrategy;
 import vn.edu.hust.hotel.service.pricing.WeekendSurchargePricing;
@@ -36,7 +37,8 @@ public class RoomPanel extends JPanel implements Refreshable {
     static final List<PricingStrategy> STRATEGIES = List.of(
             new FlatRatePricing(),
             new WeekendSurchargePricing(0.20),
-            new PeakSeasonPricing(MonthDay.of(6, 1), MonthDay.of(8, 31), 0.30));
+            new PeakSeasonPricing(MonthDay.of(6, 1), MonthDay.of(8, 31), 0.30),
+            new HolidayPricing(HolidayPricing.SOLAR_HOLIDAYS, 0.50));
 
     private final AppContext context;
     final TablePanel<Room> table = new TablePanel<>(List.of(
