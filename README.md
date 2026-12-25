@@ -67,7 +67,11 @@ baitaplon_oop123123/
 │   ├── services.csv, service_usages.csv
 │   ├── invoices.csv, invoice_lines.csv, payments.csv
 │   └── users.csv             # tài khoản, mật khẩu đã băm
-├── docs/                     # báo cáo, sơ đồ lớp, sơ đồ tuần tự, kịch bản demo
+├── docs/
+│   ├── bao-cao.md            # yêu cầu, thiết kế, mẫu thiết kế, kiểm thử
+│   ├── so-do-lop.md          # sơ đồ lớp
+│   ├── so-do-tuan-tu.md      # sơ đồ tuần tự
+│   └── kich-ban-demo.md      # các bước chạy thử 12 use case
 ├── src/
 │   ├── main/java/vn/edu/hust/hotel/
 │   │   ├── Main.java         # đăng nhập rồi mở cửa sổ chính
@@ -78,7 +82,7 @@ baitaplon_oop123123/
 │   │   ├── ui/               # khung giao diện; ui/room/ phân hệ 1, ui/customer/ phân hệ 2
 │   │   ├── config/           # đọc file cấu hình
 │   │   └── exception/        # ngoại lệ riêng của chương trình
-│   └── test/java/vn/edu/hust/hotel/
+│   └── test/java/vn/edu/hust/hotel/   # kiểm thử, chia package như phần chính
 ├── .mvn/wrapper/             # cấu hình Maven Wrapper
 ├── mvnw, mvnw.cmd            # chạy Maven không cần cài đặt
 ├── pom.xml
@@ -115,7 +119,7 @@ Không cần cài Maven: dự án có sẵn Maven Wrapper (`mvnw`, `mvnw.cmd`), 
 ### Lấy mã nguồn
 
 ```bash
-git clone <địa chỉ repo>
+git clone https://github.com/giangquan1108-lang/baitaplon_oop123123.git
 cd baitaplon_oop123123
 ```
 
@@ -175,7 +179,7 @@ tax.rate=0.10
 
 - `main`: chỉ chứa code đã chạy ổn định, dùng để nộp bài.
 - `develop`: nhánh tích hợp code của hai thành viên.
-- `feature/<tên-chức-năng>`: mỗi chức năng làm trên một nhánh riêng, xong thì tạo merge request vào `develop`.
+- `feature/<tên-chức-năng>`: mỗi chức năng làm trên một nhánh riêng, xong thì gộp vào `develop`.
 
 Commit message viết ngắn gọn, bắt đầu bằng loại thay đổi:
 
